@@ -70,12 +70,13 @@ export function AppProviders({ initialUser, children }: AppProvidersProps) {
       queryClient.setQueryData(queryKeys.auth.me, null);
       queryClient.removeQueries({ queryKey: queryKeys.cart.root });
       queryClient.removeQueries({ queryKey: queryKeys.orders.root });
-
+      queryClient.removeQueries({
+      queryKey: queryKeys.inventory.adminProducts,
+    });
       if (isProtectedRoute) {
         window.location.assign(loginUrl);
       }
     });
-
     return () => {
       registerUnauthorizedHandler(null);
     };

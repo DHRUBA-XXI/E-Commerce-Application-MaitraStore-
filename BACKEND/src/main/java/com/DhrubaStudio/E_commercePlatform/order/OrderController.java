@@ -5,11 +5,14 @@ import com.DhrubaStudio.E_commercePlatform.order.dto.CheckoutResponseDTO;
 import com.DhrubaStudio.E_commercePlatform.order.dto.OrderResponseDTO;
 import com.DhrubaStudio.E_commercePlatform.order.dto.OrderStatusUpdateRequestDTO;
 import com.DhrubaStudio.E_commercePlatform.order.dto.PaymentVerificationDTO;
+
+import lombok.extern.slf4j.Slf4j;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
@@ -21,9 +24,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import jakarta.persistence.OptimisticLockException;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/orders")
 @Validated
@@ -56,16 +62,15 @@ public class OrderController {
     public ResponseEntity<OrderResponseDTO> verifyPayment(
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody PaymentVerificationDTO verificationDTO) {
-        OrderResponseDTO confirmedOrder = orderService.verifyRazorpayPayment(
-                verificationDTO, userDetails.getUsername());
-        return ResponseEntity.ok(confirmedOrder);
-    }
-
-    @PostMapping("/{orderId}/cancel")
-    public ResponseEntity<OrderResponseDTO> cancelPendingOrder(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @PathVariable @Positive(message = "Order ID must be positive") Long orderId) {
-        return ResponseEntity.ok(orderService.cancelPendingOrder(orderId, userDetails.getUsername()));
+        try {
+            return ResponseEntity.ok(
+                    orderService.verifyRazorpayPayment(verificationDTO, userDetails.getUsername()));
+        } catch (ObjectOptimisticLockingFailureException | OptimisticLockException e) {
+            log.info("Optimistic lock race during verify-payment for Razorpay Order {}; retrying once.",
+                    verificationDTO.getRazorpayOrderId());
+            return ResponseEntity.ok(
+                    orderService.verifyRazorpayPayment(verificationDTO, userDetails.getUsername()));
+        }
     }
 
     @GetMapping("/orderHistory")

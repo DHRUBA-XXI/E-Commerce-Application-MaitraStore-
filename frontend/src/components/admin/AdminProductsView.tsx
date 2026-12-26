@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Archive,
@@ -243,6 +244,23 @@ export function AdminProductsView() {
           Add Product
         </button>
       </div>
+
+      {!categoriesQuery.isLoading &&
+        !categoriesQuery.isError &&
+        categories.length === 0 && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+          >
+            Create at least one category before adding products.{" "}
+            <Link
+              href="/admin/categories"
+              className="font-semibold underline underline-offset-4 hover:text-amber-800"
+            >
+              Go to Categories →
+            </Link>
+          </div>
+        )}
 
       {banner && (
         <div

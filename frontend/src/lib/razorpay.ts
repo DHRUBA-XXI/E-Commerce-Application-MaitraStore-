@@ -74,10 +74,23 @@ export function loadRazorpayScript(): Promise<void> {
         `script[src="${RAZORPAY_SCRIPT_SRC}"]`
       );
       if (existing) {
-        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener(
+          "load",
+          () => {
+            if (window.Razorpay) {
+              resolve();
+            } else {
+              existing.remove();
+              scriptPromise = null;
+              reject(new Error("Razorpay Checkout SDK failed to initialize."));
+            }
+          },
+          { once: true }
+        );
         existing.addEventListener(
           "error",
           () => {
+            existing.remove();
             scriptPromise = null;
             reject(new Error("Failed to load Razorpay Checkout SDK."));
           },
@@ -89,8 +102,17 @@ export function loadRazorpayScript(): Promise<void> {
       const script = document.createElement("script");
       script.src = RAZORPAY_SCRIPT_SRC;
       script.async = true;
-      script.onload = () => resolve();
+      script.onload = () => {
+        if (window.Razorpay) {
+          resolve();
+        } else {
+          script.remove();
+          scriptPromise = null;
+          reject(new Error("Razorpay Checkout SDK failed to initialize."));
+        }
+      };
       script.onerror = () => {
+        script.remove();
         scriptPromise = null;
         reject(new Error("Failed to load Razorpay Checkout SDK."));
       };

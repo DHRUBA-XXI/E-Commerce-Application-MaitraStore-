@@ -87,11 +87,11 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
     return Math.round(parsed * 100) / 100;
   }
 
-  function applyFilters(overrides?: {
+    function applyFilters(overrides?: {
     sortValue?: string;
     inStock?: boolean;
     categoryId?: string;
-  }) {
+  }): boolean {
     setValidationError(null);
 
     const parsedMin = parseOptionalPrice(minPrice);
@@ -99,7 +99,7 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
 
     if (parsedMin === "invalid" || parsedMax === "invalid") {
       setValidationError("Prices must be 0 or greater.");
-      return;
+      return false;
     }
 
     if (
@@ -108,7 +108,7 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
       parsedMin > parsedMax
     ) {
       setValidationError("Minimum price cannot exceed maximum price.");
-      return;
+      return false;
     }
 
     const activeSort = overrides?.sortValue ?? sortValue;
@@ -132,7 +132,9 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
     });
 
     router.push(href);
+    return true;
   }
+
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -214,9 +216,7 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
             id="filter-category"
             value={categoryId}
             onChange={(e) => {
-              const nextVal = e.target.value;
-              setCategoryId(nextVal);
-              applyFilters({ categoryId: nextVal });
+              const nextVal = e.target.value; if (applyFilters({ categoryId: nextVal })) setCategoryId(nextVal);
             }}
             className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 focus:outline-none"
           >
@@ -288,9 +288,7 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
             id="filter-sort"
             value={sortValue}
             onChange={(e) => {
-              const nextSort = e.target.value;
-              setSortValue(nextSort);
-              applyFilters({ sortValue: nextSort });
+              const nextSort = e.target.value; if (applyFilters({ sortValue: nextSort })) setSortValue(nextSort);
             }}
             className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 focus:outline-none"
           >
@@ -314,9 +312,7 @@ export function CatalogFilters({ categories, current }: CatalogFiltersProps) {
             type="checkbox"
             checked={inStock}
             onChange={(e) => {
-              const checked = e.target.checked;
-              setInStock(checked);
-              applyFilters({ inStock: checked });
+              const checked = e.target.checked; if (applyFilters({ inStock: checked })) setInStock(checked);
             }}
             className="h-4 w-4 rounded border-slate-400 text-slate-900 accent-slate-900 focus:ring-slate-900"
           />

@@ -30,8 +30,8 @@ export default function AppError({ error, reset }: GlobalErrorProps) {
 
       <p className="mt-2 text-sm text-slate-600">
         {isBackendUnavailable
-          ? "An unexpected error occurred while loading this page."
-          : "This is an error from our end, please check with Us later."}
+          ? "We couldn't reach the store service to verify your session. Please try again in a moment."
+          : "We hit an unexpected issue while loading this page. Please try again shortly."}
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

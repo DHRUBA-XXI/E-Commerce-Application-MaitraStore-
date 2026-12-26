@@ -69,19 +69,6 @@ export async function register(
   });
 }
 
-/**
- * Registers a new CUSTOMER (201) and immediately signs them in via /api/auth/login.
- */
-export async function registerAndLogin(
-  payload: RegisterRequestDTO
-): Promise<AuthSessionResponse> {
-  await register(payload);
-  return login({
-    email: payload.email.trim(),
-    password: payload.password,
-  });
-}
-
 export async function fetchCurrentUser(): Promise<CurrentUserResponseDTO | null> {
   try {
     return await apiClient.get<CurrentUserResponseDTO>("/users/me", {

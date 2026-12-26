@@ -22,6 +22,7 @@ import {
   useVerifyPayment,
 } from "@/hooks/useOrders";
 import { ApiError } from "@/lib/api/error";
+import { ordersApi } from "@/lib/api/orders";
 import { formatINR, formatOrderDate } from "@/lib/format";
 import { queryKeys } from "@/lib/query/keys";
 import {
@@ -147,9 +148,7 @@ export function CheckoutView({
           const verifiedOrder =
             await verifyPayment.mutateAsync(verificationPayload);
           setConfirmedOrder(verifiedOrder);
-          setPaymentStage("idle");
         } catch (err) {
-          setPaymentStage("idle");
           void queryClient.invalidateQueries({
             queryKey: queryKeys.orders.pending,
           });
@@ -158,10 +157,41 @@ export function CheckoutView({
           });
 
           if (err instanceof ApiError && err.isConflict) {
-            setLatePaymentNotice({
-              message: err.message,
-              paymentId: razorpayResponse.razorpay_payment_id,
-            });
+            try {
+              const latestOrder = await ordersApi.getOrderById(
+                checkoutOrder.orderId
+              );
+              if (
+                latestOrder.status !== "PENDING" &&
+                latestOrder.status !== "CANCELLED" &&
+                !latestOrder.refundRequired
+              ) {
+                queryClient.setQueryData(queryKeys.orders.pending, null);
+                queryClient.setQueryData(
+                  queryKeys.orders.detail(latestOrder.orderId),
+                  latestOrder
+                );
+                void queryClient.invalidateQueries({
+                  queryKey: queryKeys.cart.root,
+                });
+                setConfirmedOrder(latestOrder);
+                return;
+              }
+              if (
+                latestOrder.refundRequired ||
+                latestOrder.status === "CANCELLED"
+              ) {
+                setLatePaymentNotice({
+                  message: err.message,
+                  paymentId: razorpayResponse.razorpay_payment_id,
+                });
+                return;
+              }
+            } catch {
+              // Fall through to generic conflict error if order re-fetch fails
+            }
+
+            setCheckoutError(err.message);
           } else if (err instanceof ApiError || err instanceof Error) {
             setCheckoutError(err.message);
           } else {
@@ -169,6 +199,8 @@ export function CheckoutView({
               "Payment verification failed. Check your Orders page before retrying."
             );
           }
+        } finally {
+          setPaymentStage("idle");
         }
       },
       modal: {

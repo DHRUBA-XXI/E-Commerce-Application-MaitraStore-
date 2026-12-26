@@ -107,8 +107,8 @@ export default async function HomePage() {
             className="rounded-xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950"
           >
             <p className="font-semibold">
-              Oops! Sorry.. Unable to load store inventory right now.
-              This is an error from our end, please check with Us later.  
+              Unable to load store inventory right now. Please try again
+              shortly.
             </p>
           </div>
         </section>

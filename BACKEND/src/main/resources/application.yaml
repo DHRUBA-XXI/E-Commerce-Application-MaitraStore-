@@ -49,9 +49,10 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   swagger:
-    enabled: ${SWAGGER_ENABLED:true}
+    enabled: ${SWAGGER_ENABLED:false}
   orders:
     pending-timeout-minutes: ${ORDER_PENDING_TIMEOUT_MINUTES:10}
+
 
 springdoc:
   api-docs:

@@ -44,7 +44,9 @@ export function LoginForm({
       queryClient.setQueryData(queryKeys.auth.me, null);
       queryClient.removeQueries({ queryKey: queryKeys.cart.root });
       queryClient.removeQueries({ queryKey: queryKeys.orders.root });
-      void logout();
+      queryClient.removeQueries({
+      queryKey: queryKeys.inventory.adminProducts,
+    });
     }
   }, [reason, queryClient]);
 

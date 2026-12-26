@@ -90,18 +90,25 @@ export function useLogout() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async () => {
-      queryClient.setQueryData(queryKeys.auth.me, null);
-      await queryClient.cancelQueries({ queryKey: queryKeys.cart.root });
-      await queryClient.cancelQueries({ queryKey: queryKeys.orders.root });
-      await logout();
-    },
-    onSettled: () => {
-      queryClient.removeQueries({ queryKey: queryKeys.cart.root });
-      queryClient.removeQueries({ queryKey: queryKeys.orders.root });
-      router.push("/");
-      router.refresh();
-    },
+      mutationFn: async () => {
+    queryClient.setQueryData(queryKeys.auth.me, null);
+    await queryClient.cancelQueries({ queryKey: queryKeys.cart.root });
+    await queryClient.cancelQueries({ queryKey: queryKeys.orders.root });
+    await queryClient.cancelQueries({
+      queryKey: queryKeys.inventory.adminProducts,
+    });
+    await logout();
+  },
+  onSettled: () => {
+    queryClient.removeQueries({ queryKey: queryKeys.cart.root });
+    queryClient.removeQueries({ queryKey: queryKeys.orders.root });
+    queryClient.removeQueries({
+      queryKey: queryKeys.inventory.adminProducts,
+    });
+    router.push("/");
+    router.refresh();
+  },
+
   });
 }
 
